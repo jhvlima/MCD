@@ -2,7 +2,7 @@
   "data": "2026-12-07",
   "modelo": "saque_craig_interativo.ipynb",
   "notebook_sha256": "7b40bc85a7a25e95af6faef4d5d5b04047becd0ce8a6e34424832603d074128d",
-  "script_sha256": "e82c883b585612e05a7835ffa4e26a02af754fd5d2d6862781cd39e630b085e2",
+  "script_sha256": "bfaf523e9136ddbe904448efd15c569e72e802555eac3f067109ae87f4c708ce",
   "celulas_base_zero": [
     2,
     4,
@@ -17,13 +17,13 @@
   "convencao_spin_trajetoria": "h = direção horizontal de v; e_lat = z × h; backspin = -ω·e_lat; axial = ω·h",
   "fantasma_busca": {
     "metodo": "scipy.optimize.differential_evolution",
-    "semente": 1,
+    "semente": 2,
     "maxiter": 50,
     "popsize": 15,
     "limites": [
       [
         10,
-        85
+        120
       ],
       [
         1,
@@ -40,15 +40,39 @@
       [
         0.03,
         0.3
+      ],
+      [
+        0.01,
+        0.3
+      ],
+      [
+        0.25,
+        0.8
       ]
     ],
-    "x": [
-      84.99472898784299,
-      5.135550394240605,
-      5.275678366801966,
-      25.93579618226324,
-      0.20810587176243717
+    "ordem_x": [
+      "elev",
+      "v_raq",
+      "desc",
+      "desvio",
+      "z_golpe",
+      "d_atras",
+      "apice"
     ],
+    "x": [
+      99.82711295782082,
+      5.617887331072307,
+      -8.262864227164862,
+      4.382473244169209,
+      0.18614090174234588,
+      0.13359642768282978,
+      0.4471829565863281
+    ],
+    "versao_anterior_07_12": {
+      "limite_elev_graus": 85,
+      "melhor_vx_apos_q2_m_s": 0.22,
+      "reverteu": false
+    },
     "refeita": false
   },
   "saques": [
@@ -106,6 +130,10 @@
       "vx_apos_q2_m_s": 1.6808575306256432,
       "t_q1_s": 0.04395833369204947,
       "t_q2_s": 0.5003828740930966,
+      "volta_cruza_rede": false,
+      "folga_volta_cm": NaN,
+      "t_volta_s": NaN,
+      "y_volta_cm": NaN,
       "q3_m": [
         0.9979661520855637,
         0.01591145476346922,
@@ -170,6 +198,10 @@
       "vx_apos_q2_m_s": 3.7644637084454446,
       "t_q1_s": 0.027727193804822425,
       "t_q2_s": 0.45413850515332127,
+      "volta_cruza_rede": false,
+      "folga_volta_cm": NaN,
+      "t_volta_s": NaN,
+      "y_volta_cm": NaN,
       "q3_m": [
         2.473447848291442,
         -0.655516503628271,
@@ -182,77 +214,82 @@
     },
     {
       "nome": "fantasma_retorno",
-      "descricao": "Tentativa de saque fantasma: a busca minimiza vx após o 2º quique; o melhor saque quase para (vx = +0,22 m/s), sem inverter.",
+      "descricao": "Saque fantasma (contato passado o polo sul, elev > 90°): o 2º quique inverte o avanço e a bola volta a cruzar a rede.",
       "parametros": {
-        "d_atras": 0.1,
+        "d_atras": 0.13359642768282978,
         "y_golpe": 0.0,
-        "z_golpe": 0.20810587176243717,
-        "apice": 0.6,
+        "z_golpe": 0.18614090174234588,
+        "apice": 0.4471829565863281,
         "y_ini": -0.1,
-        "elev": 84.99472898784299,
+        "elev": 99.82711295782082,
         "azim": 0.0,
-        "v_raq": 5.135550394240605,
-        "desc": 5.275678366801966,
-        "desvio": 25.93579618226324
+        "v_raq": 5.617887331072307,
+        "desc": -8.262864227164862,
+        "desvio": 4.382473244169209
       },
       "alvo_cm": {
-        "objetivo": "minimizar vx após o 2º quique",
+        "objetivo": "minimizar vx após o 2º quique; se vx < 0, a bola tem de cruzar a rede de volta",
         "z_golpe_max_m": 0.3,
         "altura_max_apos_q1_m": 0.3
       },
-      "custo_2ms": 0.22134750160798883,
+      "custo_2ms": -0.18321779379910758,
       "valido_criterio_notebook": true,
-      "q1_cm_da_borda_proximal": 126.56816616342287,
-      "folga_rede_cm": 6.268417963303666,
-      "q2_cm_da_borda_distal": 108.58797857496359,
+      "q1_cm_da_borda_proximal": 122.2412782476882,
+      "folga_rede_cm": 9.763962772199733,
+      "q2_cm_da_borda_distal": 130.20521088225638,
       "q2_m": [
-        0.2841202142503644,
-        -0.6777150886001883,
-        0.020001101360357567
+        0.06794789117743621,
+        -0.0801934570831799,
+        0.020001128406971113
       ],
       "q1_m": [
-        -0.10431833836577128,
-        -0.5677896571113277,
-        0.020000185802499182
+        -0.14758721752311807,
+        -0.08552042675288264,
+        0.02000019289261934
       ],
-      "raquete_m_s": 5.135550394240605,
-      "bola_m_s": 3.8470559956717088,
+      "raquete_m_s": 5.617887331072307,
+      "bola_m_s": 3.5944362771272913,
       "spin_mesa_rot_s": [
-        -11.390187394386775,
-        -20.91550452069246,
-        0.9975681590958468
+        -2.8817627407122166,
+        -28.580893711625116,
+        -0.4991713385636388
       ],
-      "backspin_eixo_y_rot_s": 20.91550452069246,
-      "backspin_trajetoria_rot_s": 23.692010488398523,
-      "spin_axial_trajetoria_rot_s": -2.425559162743384,
-      "spin_vertical_rot_s": 0.9975681590958468,
-      "curvatura_lateral_q1_q2_cm": -0.034892239283198546,
-      "altura_max_apos_q1_m": 0.2977542669335316,
-      "altura_max_apos_q2_m": 0.24264326085111154,
-      "vx_antes_q2_m_s": 0.7888337848446189,
-      "vx_apos_q2_m_s": 0.22134662639507086,
-      "t_q1_s": 0.49904881232185405,
-      "t_q2_s": 0.9766248412374742,
+      "backspin_eixo_y_rot_s": 28.580893711625116,
+      "backspin_trajetoria_rot_s": 28.704864797710307,
+      "spin_axial_trajetoria_rot_s": -1.0967127217922488,
+      "spin_vertical_rot_s": -0.4991713385636388,
+      "curvatura_lateral_q1_q2_cm": 0.018827107327906545,
+      "altura_max_apos_q1_m": 0.30983329224840545,
+      "altura_max_apos_q2_m": 0.2521387459564676,
+      "vx_antes_q2_m_s": 0.4460123347417431,
+      "vx_apos_q2_m_s": -0.23239138507363916,
+      "t_q1_s": 0.524949202294226,
+      "t_q2_s": 1.0124413915810073,
+      "volta_cruza_rede": true,
+      "folga_volta_cm": 5.647517822536338,
+      "t_volta_s": 1.2974150716186483,
+      "y_volta_cm": -6.083131527309233,
       "q3_m": [
-        0.37385625383755217,
-        -0.6549439858584305,
-        0.0200009290776321
+        -0.03437690494275164,
+        -0.05092524186353124,
+        0.020000742848351193
       ],
-      "t_q3_s": 1.4029035882303174,
+      "t_q3_s": 1.4472400648743582,
       "q3_na_mesa": true,
-      "q3_lado": "adversario",
-      "max_delta_refinamento_05ms": 4.239195523325634e-05
+      "q3_lado": "sacador",
+      "max_delta_refinamento_05ms": 0.0001101396946481259
     }
   ],
   "gifs_bytes": {
     "curto_dois_quiques.gif": 1527359,
-    "fantasma_retorno.gif": 2048226,
+    "fantasma_retorno.gif": 2065313,
     "lateral_canto.gif": 1729106
   },
   "limites": [
     "Mapa linear do notebook (k_ω = k_v), sem saturação de Coulomb; ver sensibilidade em resultados_craig.",
     "Alvos escolhidos por nós, não medidos em vídeo; validade só pelo critério geométrico do notebook.",
     "O 3º contato usa o mesmo mapa de mesa; não se verificam regras de lançamento ou visibilidade.",
-    "Fantasma: a busca por evolução diferencial não encontrou reversão (vx após o 2º quique > 0) com golpe até 30 cm e altura até 30 cm após o 1º quique."
+    "Fantasma: achado por busca (semente 2) no mapa linear; vale só para este modelo (sem saturação de Coulomb) e é sensível aos parâmetros (ver parametros_resultados.json). A versão de 07/12 limitava elev a 85° e não revertia.",
+    "Fantasma: golpe a no máximo 30 cm da borda e altura até 30 cm após o 1º quique; a elevação de contato passa de 90° (lado da mesa)."
   ]
 }

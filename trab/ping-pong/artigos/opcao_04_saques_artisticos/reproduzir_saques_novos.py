@@ -9,10 +9,12 @@ do arquivo, como em ``reproduzir_craig.py``. Acrescentam-se apenas:
 * ``escreve_gif``: grava os quadros do gerador de vídeo do notebook como GIF
   pequeno (o notebook grava MP4 com ffmpeg ou GIF de 1280 px).
 
-Os parâmetros da tentativa de saque "fantasma" vieram de uma busca por evolução
-diferencial (semente 1), repetível com ``--buscar`` (cerca de 15 min); a busca não
-encontrou reversão do avanço no modelo linear, e o saque gravado é o que mais
-freia a bola. A execução padrão usa os valores gravados e confirma os resultados. Execução padrão determinística.
+Os parâmetros do saque "fantasma" vieram de uma busca por evolução diferencial
+(semente 2, 7 parâmetros, ``elev`` até 120°), repetível com ``--buscar`` (serial, cerca de 10 min).
+A primeira versão (07/12) limitava ``elev`` a 85° (hemisfério oposto à mesa)
+e não achou reversão; com o contato passado o polo sul, como o prof. Saulo Bortolon
+corrigiu no notebook ``saque_craig_interativo(6)`` em 08/12, a busca acha a reversão.
+A execução padrão usa os valores gravados e confirma os resultados. Execução padrão determinística.
 """
 from pathlib import Path
 import argparse
@@ -49,7 +51,7 @@ for index in [2, 4, 6, 10, 12]:
 
 Saque, simular, resolver, replace = ns['Saque'], ns['simular'], ns['resolver'], ns['replace']
 voar, quique_mesa = ns['voar'], ns['quique_mesa']
-R, X_MIN, X_MAX, LARG = ns['R'], ns['X_MIN'], ns['X_MAX'], ns['LARG']
+R, X_MIN, X_MAX, LARG, ALT_REDE = ns['R'], ns['X_MIN'], ns['X_MAX'], ns['LARG'], ns['ALT_REDE']
 
 
 def simular_estendido(s, dt=1e-3, extra=0.15):
@@ -72,6 +74,16 @@ def simular_estendido(s, dt=1e-3, extra=0.15):
         t = np.r_[t, T4[1:]]; P = np.vstack([P, P4[1:]]); W = np.vstack([W, np.tile(w4, (len(T4) - 1, 1))])
         out.update(q3=P3[-1], tb3=float(T3[-1]))
     out.update(t=t, P=P, W=W, tend=float(t[-1]))
+    # Retorno (saque fantasma): depois do 2º quique, a bola volta a cruzar a rede (x = 0, de + para −)?
+    i2 = int(np.searchsorted(t, sim['tb2']))
+    c = np.where((P[i2:-1, 0] > 0) & (P[i2 + 1:, 0] <= 0))[0]
+    if len(c):
+        j = i2 + int(c[0]); a = P[j, 0] / (P[j, 0] - P[j + 1, 0])
+        z_ret = P[j, 2] + a*(P[j + 1, 2] - P[j, 2])
+        out.update(volta_cruza_rede=True, folga_volta_cm=float((z_ret - R - ALT_REDE)*100), t_volta_s=float(t[j] + a*(t[j + 1] - t[j])),
+                   y_volta_m=float(P[j, 1] + a*(P[j + 1, 1] - P[j, 1])))
+    else:
+        out.update(volta_cruza_rede=False, folga_volta_cm=float('nan'), t_volta_s=float('nan'), y_volta_m=float('nan'))
     return out
 
 
@@ -106,7 +118,9 @@ def resumo_saque(nome, descricao, s, sim, alvo, custo):
          'curvatura_lateral_q1_q2_cm': curvatura_lateral_cm(sim),
          'altura_max_apos_q1_m': sim['altura_max_apos_q1_m'], 'altura_max_apos_q2_m': sim['altura_max_apos_q2_m'],
          'vx_antes_q2_m_s': float(sim['v_pre_q2'][0]), 'vx_apos_q2_m_s': float(sim['v_pos_q2'][0]),
-         't_q1_s': float(sim['tb1']), 't_q2_s': float(sim['tb2'])}
+         't_q1_s': float(sim['tb1']), 't_q2_s': float(sim['tb2']),
+         'volta_cruza_rede': bool(sim['volta_cruza_rede']), 'folga_volta_cm': sim['folga_volta_cm'],
+         't_volta_s': sim['t_volta_s'], 'y_volta_cm': sim['y_volta_m']*100}
     if 'q3' in sim:
         d.update(q3_m=sim['q3'].tolist(), t_q3_s=sim['tb3'], q3_na_mesa=na_mesa(sim['q3']),
                  q3_lado=('adversario' if sim['q3'][0] >= 0 else 'sacador'))
@@ -139,19 +153,26 @@ base_lateral = replace(Saque(), elev=20., azim=60., y_golpe=.50, y_ini=.10)
 alvo_lateral = dict(q1_cm=20., folga_cm=8., q2_cm=15., y2_cm=-65.)
 s_lateral, c_lateral = resolver(base_lateral, alvo=alvo_lateral)
 
-# Saque 3: tentativa de "fantasma" — backspin para inverter o avanço no 2º quique (lado adversário).
-# Resultado da busca (semente 1): o menor vx após o 2º quique é +0,22 m/s; no mapa linear do
-# notebook Craig (k_ω = k_v) a reversão não aparece dentro destes limites. O saque gravado é o
-# melhor encontrado: a bola quase para depois do 2º quique ("quase fantasma").
-# Objetivo da busca: minimizar vx logo após o 2º quique, com saque válido pelo critério do
-# notebook, golpe a no máximo 30 cm e penalidade se a bola passar de 30 cm de altura após o 1º quique.
-FANTASMA_LIMITES = [(10, 85), (1, 40), (-10, 60), (-30, 30), (.03, .30)]   # elev, v_raq, desc, desvio, z_golpe
-FANTASMA_GRAVADO = [84.99472898784299, 5.135550394240605, 5.275678366801966, 25.93579618226324, 0.20810587176243717]
+# Saque 3: saque fantasma — backspin para inverter o avanço no 2º quique (lado adversário) e fazer a
+# bola VOLTAR a cruzar a rede. Primeira versão (07/12): a busca limitava o ponto de contato a elev <= 85°,
+# ou seja, ao hemisfério oposto à mesa, e não achou reversão (melhor: vx = +0,22 m/s). O prof. Saulo
+# Bortolon relatou em 08/12 que a restrição era esse hemisfério; a bola fantasma exige contato PASSADO o
+# polo sul (elev > 90°, do lado da mesa). Aqui a elevação vai até 120° e a busca também escolhe a
+# distância do golpe à borda (d_atras) e o ápice do lançamento. Com a semente 2 a busca acha reversão.
+# Objetivo da busca: minimizar vx logo após o 2º quique, com saque válido pelo critério do notebook,
+# altura <= 30 cm após o 1º quique e, se vx < 0, a bola tem de cruzar a rede de volta acima do topo.
+FANTASMA_LIMITES = [(10, 120), (1, 40), (-10, 60), (-30, 30), (.03, .30), (.01, .30), (.25, .80)]
+# elev, v_raq, desc, desvio, z_golpe, d_atras, apice
+FANTASMA_GRAVADO = [99.82711295782082, 5.617887331072307, -8.262864227164862, 4.382473244169209,
+                    0.18614090174234588, 0.13359642768282978, 0.4471829565863281]
+FANTASMA_SEMENTE = 2
+FANTASMA_ANTIGO = {'limite_elev_graus': 85, 'melhor_vx_apos_q2_m_s': 0.22, 'reverteu': False}
 
 
 def saque_fantasma(x):
-    return replace(Saque(), elev=float(x[0]), azim=0., y_golpe=0., y_ini=-0.10,
+    base = replace(Saque(), elev=float(x[0]), azim=0., y_golpe=0., y_ini=-0.10,
                    v_raq=float(x[1]), desc=float(x[2]), desvio=float(x[3]), z_golpe=float(x[4]))
+    return replace(base, d_atras=float(x[5]), apice=float(x[6])) if len(x) > 5 else base
 
 
 def objetivo_fantasma(x):
@@ -160,7 +181,10 @@ def objetivo_fantasma(x):
         return 100.
     pen = 0. if sim['valido'] else 10. + max(0., -sim['folga_cm'])
     pen += 5*max(0., sim['altura_max_apos_q1_m'] - 0.30)
-    return float(sim['v_pos_q2'][0] + pen)
+    vx = float(sim['v_pos_q2'][0])
+    if vx < 0 and not (sim['volta_cruza_rede'] and sim['folga_volta_cm'] > 0):
+        pen += 1.0      # reverteu, mas a bola não volta por cima da rede
+    return float(vx + pen)
 
 
 parser = argparse.ArgumentParser()
@@ -168,8 +192,8 @@ parser.add_argument('--buscar', action='store_true', help='refaz a evolução di
 args = parser.parse_args()
 if args.buscar:
     from scipy.optimize import differential_evolution
-    busca = differential_evolution(objetivo_fantasma, FANTASMA_LIMITES, seed=1, maxiter=50, popsize=15,
-                                   tol=1e-6, polish=False)
+    busca = differential_evolution(objetivo_fantasma, FANTASMA_LIMITES, seed=FANTASMA_SEMENTE, maxiter=50, popsize=15,
+                                   tol=1e-6, polish=False, updating='deferred')
     x_fantasma = busca.x.tolist()
     print('busca:', busca.fun, x_fantasma)
 else:
@@ -181,8 +205,8 @@ casos = [
      s_curto, alvo_curto, float(c_curto)),
     ('lateral_canto', 'Saque longo com contato lateral (azimute 60°) e 2º quique no canto aberto, a 11 cm da lateral.',
      s_lateral, alvo_lateral, float(c_lateral)),
-    ('fantasma_retorno', 'Tentativa de saque fantasma: a busca minimiza vx após o 2º quique; o melhor saque quase para (vx = +0,22 m/s), sem inverter.',
-     s_fantasma, {'objetivo': 'minimizar vx após o 2º quique', 'z_golpe_max_m': .30, 'altura_max_apos_q1_m': .30},
+    ('fantasma_retorno', 'Saque fantasma (contato passado o polo sul, elev > 90°): o 2º quique inverte o avanço e a bola volta a cruzar a rede.',
+     s_fantasma, {'objetivo': 'minimizar vx após o 2º quique; se vx < 0, a bola tem de cruzar a rede de volta', 'z_golpe_max_m': .30, 'altura_max_apos_q1_m': .30},
      objetivo_fantasma(x_fantasma)),
 ]
 resultados, sims = [], {}
@@ -206,7 +230,8 @@ for nome, descricao, s, alvo, custo in casos:
 rc, rl, rf = resultados
 assert rc['valido_criterio_notebook'] and rc['q3_na_mesa'] and rc['q3_lado'] == 'adversario'
 assert rl['valido_criterio_notebook'] and abs(rl['q2_m'][1]) <= LARG/2
-assert rf['valido_criterio_notebook'] and 0 < rf['vx_apos_q2_m_s'] < 0.3   # quase para, sem reverter
+assert rf['valido_criterio_notebook'] and rf['vx_apos_q2_m_s'] < 0 and rf['volta_cruza_rede'] and rf['folga_volta_cm'] > 0   # reverte e volta por cima da rede
+assert rf['parametros']['elev'] > 90   # contato do lado da mesa (passado o polo sul)
 
 with (OUT / 'resumo.csv').open('w') as f:
     campos = ['nome', 'raquete_m_s', 'bola_m_s', 'backspin_eixo_y_rot_s', 'backspin_trajetoria_rot_s',
@@ -220,14 +245,16 @@ dados = {'data': '2026-12-07', 'modelo': str(SOURCE.relative_to(HERE.parents[1])
          'celulas_base_zero': [2, 4, 6, 10, 12], 'python': sys.version, 'numpy': np.__version__,
          'scipy': scipy.__version__, 'matplotlib': matplotlib.__version__,
          'convencao_spin_trajetoria': 'h = direção horizontal de v; e_lat = z × h; backspin = -ω·e_lat; axial = ω·h',
-         'fantasma_busca': {'metodo': 'scipy.optimize.differential_evolution', 'semente': 1, 'maxiter': 50,
-                            'popsize': 15, 'limites': FANTASMA_LIMITES, 'x': x_fantasma, 'refeita': bool(args.buscar)},
+         'fantasma_busca': {'metodo': 'scipy.optimize.differential_evolution', 'semente': FANTASMA_SEMENTE, 'maxiter': 50,
+                            'popsize': 15, 'limites': FANTASMA_LIMITES, 'ordem_x': ['elev', 'v_raq', 'desc', 'desvio', 'z_golpe', 'd_atras', 'apice'],
+                            'x': x_fantasma, 'versao_anterior_07_12': FANTASMA_ANTIGO, 'refeita': bool(args.buscar)},
          'saques': resultados,
          'gifs_bytes': {p.name: p.stat().st_size for p in sorted(OUT.glob('*.gif'))},
          'limites': ['Mapa linear do notebook (k_ω = k_v), sem saturação de Coulomb; ver sensibilidade em resultados_craig.',
                      'Alvos escolhidos por nós, não medidos em vídeo; validade só pelo critério geométrico do notebook.',
                      'O 3º contato usa o mesmo mapa de mesa; não se verificam regras de lançamento ou visibilidade.',
-                     'Fantasma: a busca por evolução diferencial não encontrou reversão (vx após o 2º quique > 0) com golpe até 30 cm e altura até 30 cm após o 1º quique.']}
+                     'Fantasma: achado por busca (semente 2) no mapa linear; vale só para este modelo (sem saturação de Coulomb) e é sensível aos parâmetros (ver parametros_resultados.json). A versão de 07/12 limitava elev a 85° e não revertia.',
+                     'Fantasma: golpe a no máximo 30 cm da borda e altura até 30 cm após o 1º quique; a elevação de contato passa de 90° (lado da mesa).']}
 (OUT / 'parametros_resultados.json').write_text(json.dumps(dados, ensure_ascii=False, indent=2) + '\n')
 for r in resultados:
     print(f"{r['nome']}: raquete {r['raquete_m_s']:.2f} m/s, bola {r['bola_m_s']:.2f} m/s, "

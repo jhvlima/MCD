@@ -10,3 +10,5 @@
 - https://mml-book.github.io/book/mml-book.pdf ; https://en.wikipedia.org/wiki/Total_least_squares ; https://youtu.be/vSczTbgc8Rc?si=EM93jq4sbqPY41Y6 ; https://arxiv.org/abs/2201.00145 (3 set.)
 - Drive files linked in posts (all downloaded as ipynb): see POSTS.md
 - Class Drive folder: https://drive.google.com/drive/folders/1Y7gLVehLj_ed9pUUXj0zLNDcASXczs4EOWv30TEyzAg2uQ3Rg6pBmkYdStydm2d605PYTy-D
+- https://drive.google.com/file/d/125lJGbcHP97iJG_1dPxyMfl5g6_Qr-Nj/view (saque_craig_interativo(6).ipynb, 8 dez.) — downloaded
+- https://drive.google.com/drive/folders/1cGuarmiMr9c1onDpc7MkvQqWtvnILE_Y (vídeos dos saques, corrigidos em 8 dez.) — mp4 NOT included in the repo (25 arquivos, ~250 MB; lista no README)

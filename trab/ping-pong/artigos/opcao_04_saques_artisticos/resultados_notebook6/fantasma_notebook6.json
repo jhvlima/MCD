@@ -1,0 +1,99 @@
+{
+  "notebook": "saque_craig_interativo(6).ipynb",
+  "notebook_sha256": "ffd301a3e14bc547cd05ffef1b8952148a7078df1fde9e52c8940b2ab8130169",
+  "celulas_base_zero": [
+    2,
+    4,
+    5,
+    40
+  ],
+  "saque": {
+    "d_atras": 0.01,
+    "y_golpe": 0.0,
+    "z_golpe": 0.1,
+    "apice": 0.45,
+    "y_ini": 0.0,
+    "elev": 94.7,
+    "azim": 0.0,
+    "modo": "direto",
+    "v_rasp": 6.8,
+    "ang_rasp": 180.0,
+    "v_chap": 0.0,
+    "L": 0.3,
+    "omega": 47.602934,
+    "alfa": -28.342256,
+    "psi": 59.06301
+  },
+  "resultado": {
+    "q1_cm": 121.00327161546778,
+    "folga_rede_cm": 16.734186796059706,
+    "q2_cm": 123.97240186049206,
+    "folga_volta_cm": 11.487918695192304,
+    "backspin_rot_s": 33.492643637293035,
+    "bola_m_s": 3.525963600394816
+  },
+  "varredura_elev": [
+    {
+      "elev_graus": 80.0,
+      "valido": false,
+      "folga_volta_cm": null,
+      "motivos": [
+        "1º quique FORA da mesa: a bola cai no chão 107 cm antes da borda proximal"
+      ]
+    },
+    {
+      "elev_graus": 85.0,
+      "valido": false,
+      "folga_volta_cm": null,
+      "motivos": [
+        "1º quique FORA da mesa: a bola cai no chão 122 cm antes da borda proximal"
+      ]
+    },
+    {
+      "elev_graus": 90.0,
+      "valido": false,
+      "folga_volta_cm": null,
+      "motivos": [
+        "1º quique FORA da mesa: a bola cai no chão 132 cm antes da borda proximal"
+      ]
+    },
+    {
+      "elev_graus": 92.0,
+      "valido": true,
+      "folga_volta_cm": 6.342717450864371,
+      "motivos": []
+    },
+    {
+      "elev_graus": 94.7,
+      "valido": true,
+      "folga_volta_cm": 11.487918695192304,
+      "motivos": []
+    },
+    {
+      "elev_graus": 96.0,
+      "valido": true,
+      "folga_volta_cm": 2.4711352799736157,
+      "motivos": []
+    },
+    {
+      "elev_graus": 97.0,
+      "valido": false,
+      "folga_volta_cm": null,
+      "motivos": [
+        "a bola não cruza o plano da rede antes do 2º quique (2º quique no próprio lado)",
+        "a bola não volta a cruzar a rede (não é um saque fantasma)",
+        "2º quique no lado do sacador (a bola não passa a rede)"
+      ]
+    },
+    {
+      "elev_graus": 100.0,
+      "valido": false,
+      "folga_volta_cm": null,
+      "motivos": [
+        "a bola não cruza o plano da rede antes do 2º quique (2º quique no próprio lado)",
+        "a bola não volta a cruzar a rede (não é um saque fantasma)",
+        "2º quique no lado do sacador (a bola não passa a rede)"
+      ]
+    }
+  ]
+}
